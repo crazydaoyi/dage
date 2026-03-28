@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外贸B2B GEO自动化优化平台</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .description-box {
+            background: #f0f8ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .description-box p {
+            margin: 0;
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* 热点列表样式 */
+        .results-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .hotspot-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hotspot-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hotspot-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .hotspot-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .hotspot-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .hotspot-source {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* 审核板块样式 */
+        .review-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+        }
+
+        .review-section.show {
+            display: block;
+        }
+
+        .review-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #856404;
+        }
+
+        .review-info {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .review-info {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+        }
+
+        .review-info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .review-info-item label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .review-info-item value {
+            display: block;
+            margin-top: 4px;
+            color: #333;
+        }
+
+        .review-content {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-info {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .status-info.show {
+            display: block;
+        }
+
+        .status-info.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .status-info.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>外贸B2B GEO自动化优化平台</h1>
+            <p>全自动流程：输入关键词 → 后端搜索生成 → 自动显示热点 → 选择标题 → 后端生成文章 → 自动显示文章 → 审核 → 下载</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('geo-generate')">✍️ GEO文章生成</button>
+                <button class="tab" onclick="switchTab('questions')">📝 热点问题清单</button>
+                <button class="tab" onclick="switchTab('history')">📋 历史任务</button>
+            </div>
+
+            <!-- GEO文章生成 Tab -->
+            <div id="geo-generate" class="tab-content active">
+                <div class="description-box">
+                    <p><strong>全新全自动流程（后端自动处理，不需要新开窗口）：</strong><br>
+                    1. 输入关键词 + 选择热点数量 → 点击「🚀 开始搜索」<br>
+                    2. 后端自动搜索生成热点列表 → 页面自动刷新显示热点<br>
+                    3. 点击你想要的文章标题 → 后端自动生成完整文章 → 页面自动刷新显示文章<br>
+                    4. 预览审核 → 满意点击同意下载 → 完成
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="reviewKeyword">关键词输入</label>
+                    <input type="text" id="reviewKeyword" placeholder="例如：high-end luggage hardware manufacturer with OEM ODM service" required>
+                </div>
+                <div class="form-group">
+                    <label for="reviewPlanned">计划生成热点标题数量</label>
+                    <select id="reviewPlanned">
+                        <option value="3">3个</option>
+                        <option value="5" selected>5个</option>
+                        <option value="8">8个</option>
+                        <option value="10">10个</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-primary" onclick="startSearch()" style="flex: 1;">
+                        🚀 开始搜索
+                    </button>
+                </div>
+
+                <div id="statusInfo" class="status-info">
+                </div>
+
+                <div id="loading" class="loading">
+                    <span class="loading-spinner"></span>
+                    搜索已提交，后端正在生成热点，请稍候...页面会自动检查结果
+                </div>
+
+                <!-- 热点列表 -->
+                <div id="resultsSection" class="results-section">
+                    <div class="results-header">🔍 搜索完成，请选择你想要生成文章的热点：</div>
+                    <div id="hotspotList" class="hotspot-list">
+                        <!-- JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- GEO文章生成审核板块 -->
+                <div id="reviewSection" class="review-section">
+                    <div class="review-header">
+                        ⚠️ 待审核 - GEO文章已生成，请确认后下载发布
+                    </div>
+                    <div class="review-info">
+                        <div class="review-info-item">
+                            <label>关键词输入</label>
+                            <value id="reviewKeywordOut">-</value>
+                        </div>
+                        <div class="review-info-item">
+                            <label>计划输出数量</label>
+                            <value id="reviewPlannedOut">-</value>
+                        </div>
+                        <div class="review-info-item">
+                            <label>实际搜索结果条数</label>
+                            <value id="reviewActualOut">-</value>
+                        </div>
+                        <div class="review-info-item">
+                            <label>选中文章标题</label>
+                            <value id="reviewTitleOut">-</value>
+                        </div>
+                    </div>
+                    <div class="review-content" id="reviewContentOut"></div>
+                    <div class="review-actions">
+                        <button class="btn btn-reject" onclick="rejectArticle()">❌ 拒绝，重新生成</button>
+                        <button class="btn btn-approve" onclick="approveArticle()">✅ 同意，下载文章</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 热点问题清单 Tab -->
+            <div id="questions" class="tab-content">
+                <div class="description-box">
+                    <p>在这里粘贴挖掘好的热点问题清单，按优先级展示，支持导出Markdown。</p>
+                </div>
+                <div class="form-group">
+                    <label for="questionsContent">问题清单（每行一个问题，格式：优先级|问题）</label>
+                    <textarea id="questionsContent" placeholder="例如：
+0|high-end luggage hardware manufacturer OEM ODM
+1|best luxury jewelry hardware suppliers China
+                    "></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="renderQuestions()">📋 渲染问题清单</button>
+                <div id="questionsList" style="margin-top: 20px; display: none;">
+                    <!-- JS渲染 -->
+                </div>
+                <a id="downloadQuestions" class="download-btn" style="display: none;" download="geo-questions.md">📥 下载问题清单</a>
+            </div>
+
+            <!-- 历史任务 Tab -->
+            <div id="history" class="tab-content">
+                <div class="description-box">
+                    <p>历史生成的GEO文章会保存在这里，方便查阅。</p>
+                </div>
+                <div id="historyList" style="color: #666;">
+                    暂无历史任务
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const POLL_INTERVAL = 3000; // 3秒轮询一次
+
+        let currentTaskId = null;
+        let currentPolling = null;
+        let selectedHotspot = null;
+
+        // 切换标签
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // 显示状态信息
+        function showStatus(message, type = 'success') {
+            const statusInfo = document.getElementById('statusInfo');
+            statusInfo.className = `status-info show ${type}`;
+            statusInfo.textContent = message;
+        }
+
+        function hideStatus() {
+            const statusInfo = document.getElementById('statusInfo');
+            statusInfo.className = 'status-info';
+            statusInfo.textContent = '';        }
+
+        function hideStatus() {
+            const statusInfo = document.getElementById('statusInfo');
+            statusInfo.className = 'status-info';
+            statusInfo.textContent = '';
+        }
+
+        // 开始搜索
+        async function startSearch() {
+            const keyword = document.getElementById('reviewKeyword').value.trim();
+            const count = document.getElementById('reviewPlanned').value;
+            
+            if (!keyword) {
+                showStatus('请输入关键词', 'error');
+                return;
+            }
+
+            hideStatus();
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('reviewSection').classList.remove('show');
+
+            try {
+                const response = await fetch(`/api/start-search?keyword=${encodeURIComponent(keyword)}&count=${count}`);
+                const data = await response.json();
+                
+                if (!data.success) {
+                    showStatus('搜索启动失败: ' + (data.error || '未知错误'), 'error');
+                    document.getElementById('loading').classList.remove('show');
+                    return;
+                }
+
+                currentTaskId = data.taskId;
+                // 开始轮询
+                startPolling();
+            } catch (error) {
+                showStatus('网络错误: ' + error.message, 'error');
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        // 开始轮询任务状态
+        function startPolling() {
+            if (currentPolling) {
+                clearInterval(currentPolling);
+            }
+
+            currentPolling = setInterval(async () => {
+                if (!currentTaskId) return;
+
+                try {
+                    const response = await fetch(`/api/get-task?taskId=${currentTaskId}`);
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        console.error('轮询失败', data.error);
+                        return;
+                    }
+
+                    const task = data.task;
+                    
+                    if (task.status === 'hotspots-ready') {
+                        // 热点已经准备好，显示列表
+                        clearInterval(currentPolling);
+                        currentPolling = null;
+                        document.getElementById('loading').classList.remove('show');
+                        renderHotspots(task.hotspots);
+                        document.getElementById('resultsSection').classList.add('show');
+                        showStatus('✅ 热点搜索完成，请选择一个文章标题', 'success');
+                    }
+                } catch (error) {
+                    console.error('轮询出错', error);
+                }
+            }, POLL_INTERVAL);
+        }
+
+        // 渲染热点列表
+        function renderHotspots(hotspots) {
+            const hotspotList = document.getElementById('hotspotList');
+            hotspotList.innerHTML = '';
+
+            hotspots.forEach((hotspot, index) => {
+                const item = document.createElement('div');
+                item.className = 'hotspot-item';
+                item.innerHTML = `
+                    <div class="hotspot-title">${hotspot.title}</div>
+                    <div class="hotspot-source">Source: ${hotspot.source}</div>
+                `;
+                item.onclick = () => selectHotspot(hotspot, item);
+                hotspotList.appendChild(item);
+            });
+        }
+
+        // 选择热点
+        async function selectHotspot(hotspot, element) {
+            document.querySelectorAll('.hotspot-item').forEach(item => item.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedHotspot = hotspot;
+
+            const keyword = document.getElementById('reviewKeyword').value.trim();
+            const count = document.getElementById('reviewPlanned').value;
+
+            showStatus('⏳ 正在生成GEO文章，请稍候...', 'success');
+            document.getElementById('loading').classList.add('show');
+
+            try {
+                const response = await fetch(`/api/generate-article?taskId=${currentTaskId}&title=${encodeURIComponent(hotspot.title)}`);
+                const data = await response.json();
+                
+                if (!data.success) {
+                    showStatus('生成文章失败: ' + (data.error || '未知错误'), 'error');
+                    document.getElementById('loading').classList.remove('show');
+                    return;
+                }
+
+                // 开始轮询文章生成状态
+                startPollingArticle();
+            } catch (error) {
+                showStatus('网络错误: ' + error.message, 'error');
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        // 轮询文章生成状态
+        function startPollingArticle() {
+            if (currentPolling) {
+                clearInterval(currentPolling);
+            }
+
+            currentPolling = setInterval(async () => {
+                if (!currentTaskId) return;
+
+                try {
+                    const response = await fetch(`/api/get-task?taskId=${currentTaskId}`);
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        console.error('轮询失败', data.error);
+                        return;
+                    }
+
+                    const task = data.task;
+                    
+                    if (task.status === 'article-ready') {
+                        // 文章已经准备好，显示审核界面
+                            clearInterval(currentPolling);
+                            currentPolling = null;
+                            document.getElementById('loading').classList.remove('show');
+                            renderArticle(task);
+                            document.getElementById('reviewSection').classList.add('show');
+                            showStatus('✅ GEO文章生成完成，请预览审核', 'success');
+                            // 滚动到审核区域
+                            document.getElementById('reviewSection').scrollIntoView({ behavior: 'smooth' });
+                    }
+                } catch (error) {
+                    console.error('轮询出错', error);
+                }
+            }, POLL_INTERVAL);
+        }
+
+        // 渲染文章到审核界面
+        function renderArticle(task) {
+            const keyword = document.getElementById('reviewKeyword').value.trim();
+            const count = document.getElementById('reviewPlanned').value;
+
+            document.getElementById('reviewKeywordOut').textContent = keyword;
+            document.getElementById('reviewPlannedOut').textContent = count;
+            document.getElementById('reviewActualOut').textContent = task.hotspots.length;
+            document.getElementById('reviewTitleOut').textContent = selectedHotspot.title;
+            document.getElementById('reviewContentOut').innerHTML = task.article;
+        }
+
+        // 拒绝文章，重新生成
+        function rejectArticle() {
+            document.getElementById('reviewSection').classList.remove('show');
+            selectedHotspot = null;
+            showStatus('已拒绝，请重新选择热点标题', 'success');
+        }
+
+        // 同意文章，下载
+        function approveArticle() {
+            const title = document.getElementById('reviewTitleOut').textContent;
+            const content = document.getElementById('reviewContentOut').innerText;
+            const keyword = document.getElementById('reviewKeywordOut').textContent;
+
+            // 生成markdown下载
+            const markdown = `# ${title}\n\n关键词：${keyword}\n\n${content}`;
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${title.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_').substring(0, 50)}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showStatus('✅ 文章已下载，可以发布了', 'success');
+        }
+
+        // 渲染问题清单
+        function renderQuestions() {
+            const content = document.getElementById('questionsContent').value.trim();
+            if (!content) {
+                alert('请输入问题清单');
+                return;
+            }
+
+            const lines = content.split('\n').filter(line => line.trim());
+            const questions = lines.map(line => {
+                const [priority, question] = line.split('|').map(s => s.trim());
+                return { priority: parseInt(priority), question };
+            }).sort((a, b) => a.priority - b.priority);
+
+            const html = `
+                <h3 style="margin-bottom: 15px; color: #333;">热点问题清单（按优先级排序）</h3>
+                <ol style="padding-left: 20px;">
+                    ${questions.map(q => `<li style="margin-bottom: 8px;">${q.question}</li>`).join('')}
+                </ol>
+            `;
+
+            document.getElementById('questionsList').innerHTML = html;
+            document.getElementById('questionsList').style.display = 'block';
+
+            // 生成下载
+            const markdown = `# GEO热点问题清单\n\n${questions.map(q => `- ${q.question}`).join('\n')}`;
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.getElementById('downloadQuestions');
+            downloadLink.href = url;
+            downloadLink.style.display = 'inline-block';
+        }
+</script>
+</body>
+</html>
